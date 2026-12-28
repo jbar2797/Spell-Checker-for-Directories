@@ -5,10 +5,11 @@ This script provides a robust solution for spell-checking files within a directo
 ## Features
 
 - **Interactive CLI**: On detecting a misspelled word, the script allows you to ignore, correct or replace with a suggested word.
-- **Backup Option**: Before making corrections, the original file is backed up with a `.bak` extension.
+- **Backup Option**: Before a correction is saved, the original file is backed up with a `.bak` extension. An existing `.bak` file is never overwritten, so it keeps the first original. Files without corrections are not touched.
+- **Encoding and Line Endings**: Corrected files keep their encoding and line endings. Files that do not look like text are skipped.
 - **Custom Dictionaries**: Add your industry-specific terms to ensure they aren't flagged as errors.
 - **Configuration File Support**: Use a JSON configuration file to specify custom dictionary words and other settings.
-- **Git Integration**: The script can automatically commit changes to a Git repository.
+- **Git Integration**: The script can automatically commit the files it corrected to a Git repository. Other changes in the repository are left alone.
 
 ## Prerequisites
 
@@ -44,7 +45,7 @@ Explanation:
   
 - `--config config.json`: This uses `config.json` as the configuration file for custom dictionary words and other settings.
 
-After running the script, you'll be interactively prompted for actions on any misspelled words it detects. Once done, if you have enabled the Git option in the configuration file and your directory is a Git repository, the script will automatically commit the changes.
+After running the script, you'll be interactively prompted for actions on any misspelled words it detects. Once done, if you have enabled the Git option in the configuration file and your directory is a Git repository, the script will automatically commit the files it corrected, if Git already tracks them.
 
 
 ### Arguments
