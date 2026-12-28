@@ -4,19 +4,17 @@ This script provides a robust solution for spell-checking files within a directo
 
 ## Features
 
-- **Interactive CLI**: On detecting a misspelled word, the script allows you to ignore, correct or replace with a suggested word.
-- **Backup Option**: Before making corrections, the original file is backed up with a `.bak` extension.
+- **Interactive CLI**: On detecting a misspelled word, the script allows you to ignore, correct or replace with a suggested word. Your answer is remembered for the rest of the run, so each word is asked about once.
+- **Backup Option**: Before a correction is saved, the original file is backed up with a `.bak` extension. An existing `.bak` file is never overwritten, so it keeps the first original. Files without corrections are not touched.
+- **Encoding and Line Endings**: Corrected files keep their encoding and line endings. Files that do not look like text are skipped.
 - **Custom Dictionaries**: Add your industry-specific terms to ensure they aren't flagged as errors.
 - **Configuration File Support**: Use a JSON configuration file to specify custom dictionary words and other settings.
-- **Git Integration**: The script can automatically commit changes to a Git repository.
+- **Git Integration**: The script can automatically commit the files it corrected to a Git repository. Other changes in the repository are left alone.
 
 ## Prerequisites
 
 - Python 3.x
-- Required Python packages: `spellchecker`, `tqdm`, `gitpython`
-  ```bash
-  pip install pyspellchecker tqdm gitpython
-  ```
+- Required Python packages: `pyspellchecker`, `tqdm`, `GitPython` (installed in step 2 below)
 
 ## Example Usage
 
@@ -26,12 +24,17 @@ This script provides a robust solution for spell-checking files within a directo
     cd Spell-Checker-for-Directories
     ```
 
-2. Let's say you have a directory named `MyDocs` in the `C:\Users\Alice\Documents` path and you want to check `.txt` and `.md` files for spelling errors. Additionally, you want to include subdirectories in the check and use a configuration file named `config.json`.
+2. Install the required packages:
+    ```bash
+    pip install -r requirements.txt
+    ```
 
-Navigate to the directory where the `spell_check_script.py` script is located and run the following command ( this is where you cloned the repo ):
+3. Let's say you have a directory named `MyDocs` in the `C:\Users\Alice\Documents` path and you want to check `.txt` and `.md` files for spelling errors. Additionally, you want to include subdirectories in the check and use a configuration file named `config.json`.
+
+Navigate to the directory where the `spell_check_directory.py` script is located and run the following command ( this is where you cloned the repo ):
 
 ```bash
-python spell_check_script.py --path C:\Users\Alice\Documents\MyDocs --extensions .txt,.md --subdirs --config config.json
+python spell_check_directory.py --path C:\Users\Alice\Documents\MyDocs --extensions .txt,.md --subdirs --config config.json
 ```
 
 Explanation:
@@ -44,7 +47,7 @@ Explanation:
   
 - `--config config.json`: This uses `config.json` as the configuration file for custom dictionary words and other settings.
 
-After running the script, you'll be interactively prompted for actions on any misspelled words it detects. Once done, if you have enabled the Git option in the configuration file and your directory is a Git repository, the script will automatically commit the changes.
+After running the script, you'll be interactively prompted for actions on any misspelled words it detects. Once done, if you have enabled the Git option in the configuration file and your directory is a Git repository, the script will automatically commit the files it corrected, if Git already tracks them.
 
 
 ### Arguments
@@ -63,6 +66,21 @@ You can use a configuration file to specify custom dictionary words and other se
     "custom_dictionary": ["specificWord1", "specificWord2"],
     "git_commit": true
 }
+```
+
+## Tests and Benchmark
+
+Run the tests:
+
+```bash
+pip install pytest
+python -m pytest
+```
+
+Time the script over 100 small files:
+
+```bash
+python benchmark.py
 ```
 
 ## Contributing
