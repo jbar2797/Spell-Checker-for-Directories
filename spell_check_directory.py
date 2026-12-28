@@ -10,9 +10,7 @@ def backup_file(file_path):
     with open(file_path, 'rb') as original, open(backup_path, 'wb') as backup:
         backup.write(original.read())
 
-def check_and_correct_spelling(file_path, custom_dict):
-    spell = SpellChecker()
-    spell.word_frequency.load_words(custom_dict)
+def check_and_correct_spelling(file_path, spell):
     errors = {}
 
     with open(file_path, 'r', errors='replace') as f:
@@ -70,9 +68,13 @@ def main():
             if os.path.isfile(os.path.join(args.path, file)) and file.endswith(tuple(args.extensions.split(','))):
                 files_to_check.append(os.path.join(args.path, file))
 
+    # Loading the dictionary is slow, so do it once and share it between files
+    spell = SpellChecker()
+    spell.word_frequency.load_words(custom_dict)
+
     for file in tqdm(files_to_check, desc="Processing files"):
         backup_file(file)  # Backup original file
-        check_and_correct_spelling(file, custom_dict)
+        check_and_correct_spelling(file, spell)
 
     # Git Integration
     if git_commit:
