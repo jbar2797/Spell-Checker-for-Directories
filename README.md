@@ -13,10 +13,7 @@ This script provides a robust solution for spell-checking files within a directo
 ## Prerequisites
 
 - Python 3.x
-- Required Python packages: `spellchecker`, `tqdm`, `gitpython`
-  ```bash
-  pip install pyspellchecker tqdm gitpython
-  ```
+- Required Python packages: `pyspellchecker`, `tqdm`, `GitPython` (installed in step 2 below)
 
 ## Example Usage
 
@@ -26,12 +23,17 @@ This script provides a robust solution for spell-checking files within a directo
     cd Spell-Checker-for-Directories
     ```
 
-2. Let's say you have a directory named `MyDocs` in the `C:\Users\Alice\Documents` path and you want to check `.txt` and `.md` files for spelling errors. Additionally, you want to include subdirectories in the check and use a configuration file named `config.json`.
+2. Install the required packages:
+    ```bash
+    pip install -r requirements.txt
+    ```
 
-Navigate to the directory where the `spell_check_script.py` script is located and run the following command ( this is where you cloned the repo ):
+3. Let's say you have a directory named `MyDocs` in the `C:\Users\Alice\Documents` path and you want to check `.txt` and `.md` files for spelling errors. Additionally, you want to include subdirectories in the check and use a configuration file named `config.json`.
+
+Navigate to the directory where the `spell_check_directory.py` script is located and run the following command ( this is where you cloned the repo ):
 
 ```bash
-python spell_check_script.py --path C:\Users\Alice\Documents\MyDocs --extensions .txt,.md --subdirs --config config.json
+python spell_check_directory.py --path C:\Users\Alice\Documents\MyDocs --extensions .txt,.md --subdirs --config config.json
 ```
 
 Explanation:
@@ -63,6 +65,23 @@ You can use a configuration file to specify custom dictionary words and other se
     "custom_dictionary": ["specificWord1", "specificWord2"],
     "git_commit": true
 }
+```
+
+## Tests and Benchmark
+
+Run the tests:
+
+```bash
+pip install pytest
+python -m pytest
+```
+
+Tests reported as `xfailed` describe known bugs that are not fixed yet. When one turns into `xpassed`, the bug is fixed and its `known_bug` marker can be removed.
+
+Time the script over 100 small files:
+
+```bash
+python benchmark.py
 ```
 
 ## Contributing
