@@ -4,7 +4,7 @@ This script provides a robust solution for spell-checking files within a directo
 
 ## Features
 
-- **Interactive CLI**: On detecting a misspelled word, the script allows you to ignore, correct or replace with a suggested word.
+- **Interactive CLI**: On detecting a misspelled word, the script allows you to ignore, correct or replace with a suggested word. Your answer is remembered for the rest of the run, so each word is asked about once.
 - **Backup Option**: Before making corrections, the original file is backed up with a `.bak` extension.
 - **Custom Dictionaries**: Add your industry-specific terms to ensure they aren't flagged as errors.
 - **Configuration File Support**: Use a JSON configuration file to specify custom dictionary words and other settings.
