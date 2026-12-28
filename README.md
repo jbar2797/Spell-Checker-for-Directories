@@ -77,8 +77,6 @@ pip install pytest
 python -m pytest
 ```
 
-Tests reported as `xfailed` describe known bugs that are not fixed yet. When one turns into `xpassed`, the bug is fixed and its `known_bug` marker can be removed.
-
 Time the script over 100 small files:
 
 ```bash

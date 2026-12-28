@@ -3,10 +3,6 @@
 Each test runs the script the way a user does, on a temporary folder, with the
 prompts answered automatically. They only look at the resulting files and the
 words asked about, so they keep working if the script's internals change.
-
-Tests marked ``known_bug`` describe the correct behaviour for a bug that is not
-fixed yet. They show as "xfailed" today and "xpassed" once the bug is fixed; at
-that point, delete the marker so the test guards against the bug coming back.
 """
 import json
 import re
@@ -18,11 +14,6 @@ from pathlib import Path
 import pytest
 
 SCRIPT = Path(__file__).resolve().parent.parent / "spell_check_directory.py"
-
-
-def known_bug(reason):
-    # raises=AssertionError: a crash is a real failure, not the known bug.
-    return pytest.mark.xfail(reason=reason, raises=AssertionError, strict=False)
 
 
 @pytest.fixture
@@ -67,7 +58,7 @@ def docs(tmp_path, check):
     return tmp_path / "docs"
 
 
-# --- Behaviour that works today -------------------------------------------
+# --- Basic behaviour ------------------------------------------------------
 
 def test_corrects_a_misspelled_word(check, docs):
     (docs / "a.txt").write_bytes(b"please recieve this\n")
@@ -118,29 +109,25 @@ def test_unix_line_endings_are_kept(check, docs):
     assert (docs / "a.txt").read_bytes() == b"one receive\ntwo\n"
 
 
-# --- Known bugs -----------------------------------------------------------
+# --- Bugs that were fixed -------------------------------------------------
 
-@known_bug("a correction is applied inside longer words too")
 def test_correction_replaces_whole_words_only(check, docs):
     (docs / "a.txt").write_bytes(b"teh road to tehran\n")
     check(corrections={"teh": "the"})
     assert (docs / "a.txt").read_bytes() == b"the road to tehran\n"
 
 
-@known_bug("corrections to capitalized words are silently dropped")
 def test_capitalized_word_is_corrected(check, docs):
     (docs / "a.txt").write_bytes(b"Recieve this\n")
     check(corrections={"recieve": "Receive"})
     assert (docs / "a.txt").read_bytes() == b"Receive this\n"
 
 
-@known_bug("punctuation is treated as part of the word")
 def test_punctuation_does_not_make_a_word_misspelled(check, docs):
     (docs / "a.txt").write_bytes(b"Hello, world. (Really!)\n")
     assert "Misspelled" not in check()
 
 
-@known_bug("bytes that are not valid UTF-8 are overwritten")
 def test_non_utf8_file_is_not_damaged(check, docs):
     original = "the café is open\n".encode("latin-1")
     (docs / "a.txt").write_bytes(original)
@@ -148,14 +135,12 @@ def test_non_utf8_file_is_not_damaged(check, docs):
     assert (docs / "a.txt").read_bytes() == original
 
 
-@known_bug("Windows line endings are converted to Unix ones")
 def test_windows_line_endings_are_kept(check, docs):
     (docs / "a.txt").write_bytes(b"one recieve\r\ntwo\r\n")
     check(corrections={"recieve": "receive"})
     assert (docs / "a.txt").read_bytes() == b"one receive\r\ntwo\r\n"
 
 
-@known_bug("a second run overwrites the backup of the original")
 def test_second_run_keeps_the_original_backup(check, docs):
     original = b"please recieve this\n"
     (docs / "a.txt").write_bytes(original)
